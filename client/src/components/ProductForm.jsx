@@ -6,14 +6,14 @@ function ProductForm({
   onSubmit,
   submitText = 'Save product'
 }) {
-  const [formData, setFormData] = useState({
-    category_id: '',
-    name: '',
-    description: '',
-    price: '',
-    stock: '',
-    image: ''
-  });
+  const [formData, setFormData] = useState(() => ({
+    category_id: initialData?.category_id || '',
+    name: initialData?.name || '',
+    description: initialData?.description || '',
+    price: initialData?.price || '',
+    stock: initialData?.stock || '',
+    image: initialData?.image || ''
+  }));
 
   const [categories, setCategories] = useState([]);
 
@@ -25,19 +25,6 @@ function ProductForm({
 
     loadCategories();
   }, []);
-
-  useEffect(() => {
-    if (initialData) {
-      setFormData({
-        category_id: initialData.category_id || '',
-        name: initialData.name || '',
-        description: initialData.description || '',
-        price: initialData.price || '',
-        stock: initialData.stock || '',
-        image: initialData.image || ''
-      });
-    }
-  }, [initialData]);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -62,9 +49,7 @@ function ProductForm({
   return (
     <form onSubmit={handleSubmit}>
       <div className="form-group">
-        <label htmlFor="category_id">
-          Category
-        </label>
+        <label htmlFor="category_id">Category</label>
 
         <select
           id="category_id"

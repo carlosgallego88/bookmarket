@@ -1,10 +1,6 @@
-import {
-  useEffect,
-  useState
-} from 'react';
+import { useEffect, useState } from 'react';
 
-import ProductCard
-  from '../components/ProductCard';
+import ProductCard from '../components/ProductCard';
 
 import {
   getFavorites,
@@ -12,29 +8,16 @@ import {
 } from '../services/favoriteService';
 
 function Favorites() {
-  const [
-    favorites,
-    setFavorites
-  ] = useState([]);
+  const [favorites, setFavorites] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  const [
-    loading,
-    setLoading
-  ] = useState(true);
-
-  const [
-    error,
-    setError
-  ] = useState('');
-
-  const loadFavorites =
-    async () => {
+  useEffect(() => {
+    const loadFavorites = async () => {
       try {
         setLoading(true);
 
-        const data =
-          await getFavorites();
-
+        const data = await getFavorites();
         setFavorites(data);
       } catch {
         setError(
@@ -45,38 +28,30 @@ function Favorites() {
       }
     };
 
-  useEffect(() => {
     loadFavorites();
   }, []);
 
-  const handleRemove =
-    async (productId) => {
-      try {
-        await removeFavorite(
-          productId
-        );
+  const handleRemove = async (productId) => {
+    try {
+      await removeFavorite(productId);
 
-        setFavorites(
-          (current) =>
-            current.filter(
-              (product) =>
-                product.id !==
-                productId
-            )
-        );
-      } catch {
-        setError(
-          'Could not remove favorite.'
-        );
-      }
-    };
+      setFavorites((current) =>
+        current.filter(
+          (product) =>
+            product.id !== productId
+        )
+      );
+    } catch {
+      setError(
+        'Could not remove favorite.'
+      );
+    }
+  };
 
   if (loading) {
     return (
       <main className="page-container">
-        <p>
-          Loading favorites...
-        </p>
+        <p>Loading favorites...</p>
       </main>
     );
   }
@@ -91,8 +66,7 @@ function Favorites() {
         <h1>My Favorites</h1>
 
         <p>
-          Books I want to keep
-          for later.
+          Books I want to keep for later.
         </p>
       </div>
 
@@ -115,30 +89,28 @@ function Favorites() {
         </div>
       ) : (
         <section className="favorites-grid">
-          {favorites.map(
-            (product) => (
-              <div
-                key={product.id}
-                className="favorite-wrapper"
-              >
-                <ProductCard
-                  product={product}
-                />
+          {favorites.map((product) => (
+            <div
+              key={product.id}
+              className="favorite-wrapper"
+            >
+              <ProductCard
+                product={product}
+              />
 
-                <button
-                  type="button"
-                  className="remove-favorite-button"
-                  onClick={() =>
-                    handleRemove(
-                      product.id
-                    )
-                  }
-                >
-                  Remove from favorites
-                </button>
-              </div>
-            )
-          )}
+              <button
+                type="button"
+                className="remove-favorite-button"
+                onClick={() =>
+                  handleRemove(
+                    product.id
+                  )
+                }
+              >
+                Remove from favorites
+              </button>
+            </div>
+          ))}
         </section>
       )}
     </main>

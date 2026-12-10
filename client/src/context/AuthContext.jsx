@@ -1,15 +1,33 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-import { getProfile, login as loginRequest } from '../services/authService';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState
+} from 'react';
 
-const AuthContext = createContext();
+import {
+  getProfile,
+  login as loginRequest
+} from '../services/authService';
 
-export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+const AuthContext =
+  createContext();
+
+export const AuthProvider = ({
+  children
+}) => {
+  const [user, setUser] =
+    useState(null);
+
+  const [loading, setLoading] =
+    useState(true);
 
   useEffect(() => {
     const loadUser = async () => {
-      const token = localStorage.getItem('token');
+      const token =
+        localStorage.getItem(
+          'token'
+        );
 
       if (!token) {
         setLoading(false);
@@ -17,10 +35,15 @@ export const AuthProvider = ({ children }) => {
       }
 
       try {
-        const profile = await getProfile();
+        const profile =
+          await getProfile();
+
         setUser(profile);
       } catch {
-        localStorage.removeItem('token');
+        localStorage.removeItem(
+          'token'
+        );
+
         setUser(null);
       } finally {
         setLoading(false);
@@ -30,20 +53,31 @@ export const AuthProvider = ({ children }) => {
     loadUser();
   }, []);
 
-  const login = async (email, password) => {
-    const data = await loginRequest({
-      email,
-      password
-    });
+  const login = async (
+    email,
+    password
+  ) => {
+    const data =
+      await loginRequest({
+        email,
+        password
+      });
 
-    localStorage.setItem('token', data.token);
+    localStorage.setItem(
+      'token',
+      data.token
+    );
+
     setUser(data.user);
 
     return data;
   };
 
   const logout = () => {
-    localStorage.removeItem('token');
+    localStorage.removeItem(
+      'token'
+    );
+
     setUser(null);
   };
 
@@ -61,6 +95,9 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
-  return useContext(AuthContext);
+  return useContext(
+    AuthContext
+  );
 };

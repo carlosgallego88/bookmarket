@@ -5,16 +5,23 @@ import {
   useState
 } from 'react';
 
-const CartContext = createContext();
+const CartContext =
+  createContext();
 
-export const CartProvider = ({ children }) => {
-  const [cart, setCart] = useState(() => {
-    const savedCart = localStorage.getItem('cart');
+export const CartProvider = ({
+  children
+}) => {
+  const [cart, setCart] =
+    useState(() => {
+      const savedCart =
+        localStorage.getItem(
+          'cart'
+        );
 
-    return savedCart
-      ? JSON.parse(savedCart)
-      : [];
-  });
+      return savedCart
+        ? JSON.parse(savedCart)
+        : [];
+    });
 
   useEffect(() => {
     localStorage.setItem(
@@ -23,23 +30,31 @@ export const CartProvider = ({ children }) => {
     );
   }, [cart]);
 
-  const addToCart = (product) => {
+  const addToCart = (
+    product
+  ) => {
     setCart((currentCart) => {
-      const existingProduct = currentCart.find(
-        (item) => item.id === product.id
-      );
+      const existingProduct =
+        currentCart.find(
+          (item) =>
+            item.id ===
+            product.id
+        );
 
       if (existingProduct) {
-        return currentCart.map((item) =>
-          item.id === product.id
-            ? {
-                ...item,
-                quantity: Math.min(
-                  item.quantity + 1,
-                  product.stock
-                )
-              }
-            : item
+        return currentCart.map(
+          (item) =>
+            item.id ===
+            product.id
+              ? {
+                  ...item,
+                  quantity:
+                    Math.min(
+                      item.quantity + 1,
+                      product.stock
+                    )
+                }
+              : item
         );
       }
 
@@ -53,7 +68,10 @@ export const CartProvider = ({ children }) => {
     });
   };
 
-  const updateQuantity = (productId, quantity) => {
+  const updateQuantity = (
+    productId,
+    quantity
+  ) => {
     setCart((currentCart) =>
       currentCart.map((item) =>
         item.id === productId
@@ -66,10 +84,13 @@ export const CartProvider = ({ children }) => {
     );
   };
 
-  const removeFromCart = (productId) => {
+  const removeFromCart = (
+    productId
+  ) => {
     setCart((currentCart) =>
       currentCart.filter(
-        (item) => item.id !== productId
+        (item) =>
+          item.id !== productId
       )
     );
   };
@@ -78,16 +99,21 @@ export const CartProvider = ({ children }) => {
     setCart([]);
   };
 
-  const totalItems = cart.reduce(
-    (total, item) => total + item.quantity,
-    0
-  );
+  const totalItems =
+    cart.reduce(
+      (total, item) =>
+        total + item.quantity,
+      0
+    );
 
-  const totalPrice = cart.reduce(
-    (total, item) =>
-      total + Number(item.price) * item.quantity,
-    0
-  );
+  const totalPrice =
+    cart.reduce(
+      (total, item) =>
+        total +
+        Number(item.price) *
+          item.quantity,
+      0
+    );
 
   return (
     <CartContext.Provider
@@ -106,6 +132,9 @@ export const CartProvider = ({ children }) => {
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useCart = () => {
-  return useContext(CartContext);
+  return useContext(
+    CartContext
+  );
 };

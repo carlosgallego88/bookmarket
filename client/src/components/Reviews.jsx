@@ -1,7 +1,4 @@
-import {
-  useEffect,
-  useState
-} from 'react';
+import { useEffect, useState } from 'react';
 
 import {
   createReview,
@@ -11,75 +8,78 @@ import {
   updateReview
 } from '../services/reviewService';
 
-import {
-  useAuth
-} from '../context/AuthContext';
+import { useAuth } from '../context/AuthContext';
 
 function Reviews({ productId }) {
-  const { user } =
-    useAuth();
+  const { user } = useAuth();
 
-  const [
-    reviews,
-    setReviews
-  ] = useState([]);
+  const [reviews, setReviews] = useState([]);
+  const [averageRating, setAverageRating] =
+    useState(0);
+  const [totalReviews, setTotalReviews] =
+    useState(0);
+  const [myReview, setMyReview] =
+    useState(null);
+  const [rating, setRating] =
+    useState(5);
+  const [comment, setComment] =
+    useState('');
+  const [loading, setLoading] =
+    useState(true);
+  const [saving, setSaving] =
+    useState(false);
+  const [error, setError] =
+    useState('');
+  const [message, setMessage] =
+    useState('');
 
-  const [
-    averageRating,
-    setAverageRating
-  ] = useState(0);
+  const refreshReviews = async () => {
+    const data =
+      await getProductReviews(productId);
 
-  const [
-    totalReviews,
-    setTotalReviews
-  ] = useState(0);
+    setReviews(data.reviews);
+    setAverageRating(
+      data.average_rating
+    );
+    setTotalReviews(
+      data.total_reviews
+    );
+  };
 
-  const [
-    myReview,
-    setMyReview
-  ] = useState(null);
+  const refreshMyReview = async () => {
+    if (
+      !user ||
+      user.role !== 'buyer'
+    ) {
+      setMyReview(null);
+      return;
+    }
 
-  const [
-    rating,
-    setRating
-  ] = useState(5);
+    const data =
+      await getMyReview(productId);
 
-  const [
-    comment,
-    setComment
-  ] = useState('');
+    setMyReview(data.review);
 
-  const [
-    loading,
-    setLoading
-  ] = useState(true);
+    if (data.review) {
+      setRating(data.review.rating);
+      setComment(
+        data.review.comment || ''
+      );
+    } else {
+      setRating(5);
+      setComment('');
+    }
+  };
 
-  const [
-    saving,
-    setSaving
-  ] = useState(false);
-
-  const [
-    error,
-    setError
-  ] = useState('');
-
-  const [
-    message,
-    setMessage
-  ] = useState('');
-
-  const loadReviews =
-    async () => {
+  useEffect(() => {
+    const loadReviews = async () => {
       try {
         const data =
           await getProductReviews(
             productId
           );
 
-        setReviews(
-          data.reviews
-        );
+        setReviews(data.reviews);
 
         setAverageRating(
           data.average_rating
@@ -97,8 +97,11 @@ function Reviews({ productId }) {
       }
     };
 
-  const loadMyReview =
-    async () => {
+    loadReviews();
+  }, [productId]);
+
+  useEffect(() => {
+    const loadMyReview = async () => {
       if (
         !user ||
         user.role !== 'buyer'
@@ -113,9 +116,7 @@ function Reviews({ productId }) {
             productId
           );
 
-        setMyReview(
-          data.review
-        );
+        setMyReview(data.review);
 
         if (data.review) {
           setRating(
@@ -134,99 +135,87 @@ function Reviews({ productId }) {
       }
     };
 
-  useEffect(() => {
-    loadReviews();
-  }, [productId]);
-
-  useEffect(() => {
     loadMyReview();
-  }, [
-    productId,
-    user
-  ]);
+  }, [productId, user]);
 
-  const handleSubmit =
-    async (event) => {
-      event.preventDefault();
+  const handleSubmit = async (
+    event
+  ) => {
+    event.preventDefault();
 
-      setError('');
-      setMessage('');
-      setSaving(true);
+    setError('');
+    setMessage('');
+    setSaving(true);
 
-      try {
-        const reviewData = {
-          rating: Number(rating),
-          comment
-        };
+    try {
+      const reviewData = {
+        rating: Number(rating),
+        comment
+      };
 
-        if (myReview) {
-          await updateReview(
-            productId,
-            reviewData
-          );
-
-          setMessage(
-            'Review updated successfully.'
-          );
-        } else {
-          await createReview(
-            productId,
-            reviewData
-          );
-
-          setMessage(
-            'Review published successfully.'
-          );
-        }
-
-        await loadReviews();
-        await loadMyReview();
-      } catch (error) {
-        setError(
-          error.response?.data?.error ||
-          'Could not save your review.'
+      if (myReview) {
+        await updateReview(
+          productId,
+          reviewData
         );
-      } finally {
-        setSaving(false);
-      }
-    };
-
-  const handleDelete =
-    async () => {
-      const confirmed =
-        window.confirm(
-          'Are you sure you want to delete your review?'
-        );
-
-      if (!confirmed) {
-        return;
-      }
-
-      try {
-        await deleteReview(
-          productId
-        );
-
-        setMyReview(null);
-        setRating(5);
-        setComment('');
 
         setMessage(
-          'Review deleted successfully.'
+          'Review updated successfully.'
+        );
+      } else {
+        await createReview(
+          productId,
+          reviewData
         );
 
-        await loadReviews();
-      } catch (error) {
-        setError(
-          error.response?.data?.error ||
-          'Could not delete your review.'
+        setMessage(
+          'Review published successfully.'
         );
       }
-    };
 
-  const renderStars = (
-    value
-  ) => {
+      await refreshReviews();
+      await refreshMyReview();
+    } catch (error) {
+      setError(
+        error.response?.data?.error ||
+        'Could not save your review.'
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    const confirmed =
+      window.confirm(
+        'Are you sure you want to delete your review?'
+      );
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      await deleteReview(productId);
+
+      setMyReview(null);
+      setRating(5);
+      setComment('');
+
+      setMessage(
+        'Review deleted successfully.'
+      );
+
+      await refreshReviews();
+    } catch (error) {
+      setError(
+        error.response?.data?.error ||
+        'Could not delete your review.'
+      );
+    }
+  };
+
+  const renderStars = (value) => {
     const rounded =
       Math.round(value);
 
@@ -273,8 +262,7 @@ function Reviews({ productId }) {
         </div>
       </div>
 
-      {user?.role ===
-        'buyer' && (
+      {user?.role === 'buyer' && (
         <div className="review-form-card">
           <h3>
             {myReview
@@ -282,11 +270,7 @@ function Reviews({ productId }) {
               : 'Write a review'}
           </h3>
 
-          <form
-            onSubmit={
-              handleSubmit
-            }
-          >
+          <form onSubmit={handleSubmit}>
             <div className="form-group">
               <label htmlFor="rating">
                 Rating
@@ -370,9 +354,7 @@ function Reviews({ productId }) {
                 <button
                   type="button"
                   className="danger-button"
-                  onClick={
-                    handleDelete
-                  }
+                  onClick={handleDelete}
                 >
                   Delete review
                 </button>
@@ -390,9 +372,7 @@ function Reviews({ productId }) {
       )}
 
       {loading ? (
-        <p>
-          Loading reviews...
-        </p>
+        <p>Loading reviews...</p>
       ) : reviews.length === 0 ? (
         <div className="no-reviews">
           <p>
@@ -402,40 +382,38 @@ function Reviews({ productId }) {
         </div>
       ) : (
         <div className="reviews-list">
-          {reviews.map(
-            (review) => (
-              <article
-                key={review.id}
-                className="review-card"
-              >
-                <div className="review-card-header">
-                  <div>
-                    <strong>
-                      {review.user_name}
-                    </strong>
+          {reviews.map((review) => (
+            <article
+              key={review.id}
+              className="review-card"
+            >
+              <div className="review-card-header">
+                <div>
+                  <strong>
+                    {review.user_name}
+                  </strong>
 
-                    <div className="stars">
-                      {renderStars(
-                        review.rating
-                      )}
-                    </div>
+                  <div className="stars">
+                    {renderStars(
+                      review.rating
+                    )}
                   </div>
-
-                  <span className="review-date">
-                    {new Date(
-                      review.created_at
-                    ).toLocaleDateString()}
-                  </span>
                 </div>
 
-                {review.comment && (
-                  <p>
-                    {review.comment}
-                  </p>
-                )}
-              </article>
-            )
-          )}
+                <span className="review-date">
+                  {new Date(
+                    review.created_at
+                  ).toLocaleDateString()}
+                </span>
+              </div>
+
+              {review.comment && (
+                <p>
+                  {review.comment}
+                </p>
+              )}
+            </article>
+          ))}
         </div>
       )}
     </section>

@@ -10,16 +10,29 @@ function SellerProducts() {
   const [products, setProducts] = useState([]);
   const [error, setError] = useState('');
 
-  const loadProducts = async () => {
+  const refreshProducts = async () => {
     try {
       const data = await getMyProducts();
       setProducts(data);
     } catch {
-      setError('Could not load your products.');
+      setError(
+        'Could not load your products.'
+      );
     }
   };
 
   useEffect(() => {
+    const loadProducts = async () => {
+      try {
+        const data = await getMyProducts();
+        setProducts(data);
+      } catch {
+        setError(
+          'Could not load your products.'
+        );
+      }
+    };
+
     loadProducts();
   }, []);
 
@@ -34,16 +47,20 @@ function SellerProducts() {
 
     try {
       await deleteProduct(id);
-      loadProducts();
+      await refreshProducts();
     } catch {
-      setError('Could not delete the product.');
+      setError(
+        'Could not delete the product.'
+      );
     }
   };
 
   return (
     <main className="page-container">
       <div className="page-header">
-        <p className="page-subtitle">SELLER AREA</p>
+        <p className="page-subtitle">
+          SELLER AREA
+        </p>
 
         <h1>My Products</h1>
 
@@ -62,7 +79,9 @@ function SellerProducts() {
       )}
 
       {products.length === 0 ? (
-        <p>You do not have any products yet.</p>
+        <p>
+          You do not have any products yet.
+        </p>
       ) : (
         <section className="seller-products">
           {products.map((product) => (
@@ -72,11 +91,13 @@ function SellerProducts() {
             >
               <div>
                 <h3>{product.name}</h3>
-
                 <p>{product.category}</p>
 
                 <p>
-                  €{Number(product.price).toFixed(2)}
+                  €
+                  {Number(
+                    product.price
+                  ).toFixed(2)}
                 </p>
 
                 <p>
@@ -94,7 +115,11 @@ function SellerProducts() {
 
                 <button
                   className="danger-button"
-                  onClick={() => handleDelete(product.id)}
+                  onClick={() =>
+                    handleDelete(
+                      product.id
+                    )
+                  }
                 >
                   Delete
                 </button>
